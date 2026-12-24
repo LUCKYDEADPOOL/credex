@@ -78,7 +78,7 @@ async function callGeminiIntake(description: string): Promise<LlmCallResult> {
     throw new Error("GEMINI_API_KEY is not configured");
   }
 
-  const model = process.env.GEMINI_INTAKE_MODEL || "gemini-2.5-flash";
+  const model = process.env.GEMINI_INTAKE_MODEL || "gemini-2.5-";
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
   const response = await fetch(url, {
