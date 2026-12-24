@@ -18,7 +18,9 @@ export const metadata: Metadata = {
     "Audit your LLM API spend across OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, and Groq. Find model downgrades, caching, batch, and routing savings.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"
