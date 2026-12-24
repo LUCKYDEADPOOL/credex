@@ -1,6 +1,7 @@
 "use client";
 
 import { Copy, Trash2 } from "lucide-react";
+import type { InferredFieldName } from "@/lib/intake-schema";
 import {
   getModelById,
   getModelsByProvider,
@@ -21,9 +22,19 @@ interface WorkloadLineCardProps {
   line: WorkloadLine;
   index: number;
   totalLines: number;
+  inferredFields?: InferredFieldName[];
   onUpdate: (id: string, patch: Partial<WorkloadLine>) => void;
   onDuplicate: (id: string) => void;
   onRemove: (id: string) => void;
+}
+
+function InferredBadge({ show }: { show: boolean }) {
+  if (!show) return null;
+  return (
+    <span className="ml-1.5 inline-flex items-center rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-900 ring-1 ring-amber-300">
+      Inferred
+    </span>
+  );
 }
 
 function parseNonNegativeInt(raw: string, fallback: number, max: number): number {
@@ -62,10 +73,12 @@ export function WorkloadLineCard({
   line,
   index,
   totalLines,
+  inferredFields = [],
   onUpdate,
   onDuplicate,
   onRemove,
 }: WorkloadLineCardProps) {
+  const inferred = new Set(inferredFields);
   const providerModels = getModelsByProvider(line.providerId);
   const selectedModel = getModelById(line.modelId);
   const headingId = `workload-line-heading-${line.id}`;
@@ -133,6 +146,7 @@ export function WorkloadLineCard({
             className="block text-xs font-semibold uppercase tracking-wide text-slate-700"
           >
             Current Provider
+            <InferredBadge show={inferred.has("providerId")} />
           </label>
           <select
             id={`provider-${line.id}`}
@@ -156,6 +170,7 @@ export function WorkloadLineCard({
             className="block text-xs font-semibold uppercase tracking-wide text-slate-700"
           >
             Current Model
+            <InferredBadge show={inferred.has("modelId")} />
           </label>
           <select
             id={`model-${line.id}`}
@@ -187,6 +202,7 @@ export function WorkloadLineCard({
             className="block text-xs font-semibold uppercase tracking-wide text-slate-700"
           >
             Task Type
+            <InferredBadge show={inferred.has("taskType")} />
           </label>
           <select
             id={`task-${line.id}`}
@@ -213,6 +229,7 @@ export function WorkloadLineCard({
             className="block text-xs font-semibold uppercase tracking-wide text-slate-700"
           >
             Requests / Month
+            <InferredBadge show={inferred.has("requestsPerMonth")} />
           </label>
           <input
             id={`requests-${line.id}`}
@@ -240,6 +257,7 @@ export function WorkloadLineCard({
             className="block text-xs font-semibold uppercase tracking-wide text-slate-700"
           >
             Avg Input Tokens / Req
+            <InferredBadge show={inferred.has("avgInputTokens")} />
           </label>
           <input
             id={`input-tokens-${line.id}`}
@@ -270,6 +288,7 @@ export function WorkloadLineCard({
             className="block text-xs font-semibold uppercase tracking-wide text-slate-700"
           >
             Avg Output Tokens / Req
+            <InferredBadge show={inferred.has("avgOutputTokens")} />
           </label>
           <input
             id={`output-tokens-${line.id}`}
@@ -299,6 +318,7 @@ export function WorkloadLineCard({
       <fieldset className="mt-5">
         <legend className="text-xs font-semibold uppercase tracking-wide text-slate-700">
           Quality Requirement
+          <InferredBadge show={inferred.has("qualityRequirement")} />
         </legend>
         <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
           {QUALITY_REQUIREMENT_OPTIONS.map((option) => {
@@ -348,6 +368,7 @@ export function WorkloadLineCard({
               className="text-xs font-semibold uppercase tracking-wide text-slate-700"
             >
               Repeated Prefix Share (%)
+              <InferredBadge show={inferred.has("repeatedPrefixShare")} />
             </label>
             <div className="flex items-center gap-1">
               <input
@@ -401,6 +422,7 @@ export function WorkloadLineCard({
               className="text-xs font-semibold uppercase tracking-wide text-slate-700"
             >
               Batch-Eligible Share (%)
+              <InferredBadge show={inferred.has("batchEligibleShare")} />
             </label>
             <div className="flex items-center gap-1">
               <input
