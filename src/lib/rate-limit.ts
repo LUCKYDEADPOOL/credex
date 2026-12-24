@@ -6,15 +6,15 @@ const HARD_DAILY_CAP_USD = 5.0;
 interface DailyBudgetState {
   dateKey: string;
   spentUsd: number;
-  ipDailyCounts: Map<string, number>;
+  bucketDailyCounts: Map<string, number>;
 }
 
-const ipWindowHits = new Map<string, number[]>();
+const bucketWindowHits = new Map<string, number[]>();
 
 let budgetState: DailyBudgetState = {
   dateKey: getUtcDateKey(),
   spentUsd: 0,
-  ipDailyCounts: new Map(),
+  bucketDailyCounts: new Map(),
 };
 
 function getUtcDateKey(): string {
@@ -27,7 +27,7 @@ function rollDayIfNeeded(): void {
     budgetState = {
       dateKey: today,
       spentUsd: 0,
-      ipDailyCounts: new Map(),
+      bucketDailyCounts: new Map(),
     };
   }
 }
@@ -40,37 +40,52 @@ export function getDailySpendCapUsd(): number {
   return Math.min(HARD_DAILY_CAP_USD, parsed);
 }
 
-export function checkAndRecordIpRateLimit(ip: string): {
+export function checkAndRecordBucketRateLimit(
+  bucket: string,
+  ip: string,
+  maxPerMinute = MAX_REQUESTS_PER_WINDOW,
+  maxPerDay = MAX_REQUESTS_PER_IP_PER_DAY
+): {
   allowed: boolean;
   retryAfterSeconds?: number;
   reason?: "minute_limit" | "daily_ip_limit";
 } {
   rollDayIfNeeded();
+  const key = `${bucket}:${ip}`;
   const now = Date.now();
   const windowStart = now - WINDOW_MS;
 
-  const recentHits = (ipWindowHits.get(ip) ?? []).filter(
+  const recentHits = (bucketWindowHits.get(key) ?? []).filter(
     (ts) => ts > windowStart
   );
-  if (recentHits.length >= MAX_REQUESTS_PER_WINDOW) {
+  if (recentHits.length >= maxPerMinute) {
     const oldest = recentHits[0] ?? now;
     const retryAfterSeconds = Math.max(
       1,
       Math.ceil((oldest + WINDOW_MS - now) / 1000)
     );
-    ipWindowHits.set(ip, recentHits);
+    bucketWindowHits.set(key, recentHits);
     return { allowed: false, retryAfterSeconds, reason: "minute_limit" };
   }
 
-  const dailyCount = budgetState.ipDailyCounts.get(ip) ?? 0;
-  if (dailyCount >= MAX_REQUESTS_PER_IP_PER_DAY) {
+  const dailyCount = budgetState.bucketDailyCounts.get(key) ?? 0;
+  if (dailyCount >= maxPerDay) {
     return { allowed: false, reason: "daily_ip_limit" };
   }
 
   recentHits.push(now);
-  ipWindowHits.set(ip, recentHits);
-  budgetState.ipDailyCounts.set(ip, dailyCount + 1);
+  bucketWindowHits.set(key, recentHits);
+  budgetState.bucketDailyCounts.set(key, dailyCount + 1);
   return { allowed: true };
+}
+
+export function checkAndRecordIpRateLimit(ip: string) {
+  return checkAndRecordBucketRateLimit(
+    "intake",
+    ip,
+    MAX_REQUESTS_PER_WINDOW,
+    MAX_REQUESTS_PER_IP_PER_DAY
+  );
 }
 
 export function canSpendEstimatedCost(estimatedUsd: number): boolean {
