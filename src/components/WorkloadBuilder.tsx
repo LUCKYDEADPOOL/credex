@@ -2,6 +2,7 @@
 
 import { Plus, RotateCcw } from "lucide-react";
 import { usePersistedWorkload } from "@/lib/use-persisted-workload";
+import { PlainEnglishIntake } from "./PlainEnglishIntake";
 import { WorkloadLineCard } from "./WorkloadLineCard";
 
 function formatNumber(n: number): string {
@@ -30,6 +31,7 @@ export function WorkloadBuilder() {
     removeLine,
     updateLine,
     resetToExample,
+    replaceLines,
   } = usePersistedWorkload();
 
   const totalRequests = lines.reduce(
@@ -47,6 +49,8 @@ export function WorkloadBuilder() {
 
   return (
     <div className="space-y-6">
+      <PlainEnglishIntake onApplyLines={replaceLines} />
+
       {/* Live workload summary bar */}
       <div
         aria-live="polite"

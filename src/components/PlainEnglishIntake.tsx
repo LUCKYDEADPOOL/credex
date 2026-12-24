@@ -158,9 +158,19 @@ export function PlainEnglishIntake({ onApplyLines }: PlainEnglishIntakeProps) {
 
   function handleConfirmApply() {
     if (!draftLines || draftLines.length === 0) return;
-    const cleanLines: WorkloadLine[] = draftLines.map(
-      ({ inferredFields: _inferred, reasoning: _reasoning, ...line }) => line
-    );
+    const cleanLines: WorkloadLine[] = draftLines.map((draft) => ({
+      id: draft.id,
+      label: draft.label,
+      providerId: draft.providerId,
+      modelId: draft.modelId,
+      requestsPerMonth: draft.requestsPerMonth,
+      avgInputTokens: draft.avgInputTokens,
+      avgOutputTokens: draft.avgOutputTokens,
+      taskType: draft.taskType,
+      qualityRequirement: draft.qualityRequirement,
+      repeatedPrefixShare: draft.repeatedPrefixShare,
+      batchEligibleShare: draft.batchEligibleShare,
+    }));
     onApplyLines(cleanLines);
     setDraftLines(null);
     setDraftNotes(null);

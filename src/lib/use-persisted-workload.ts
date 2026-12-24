@@ -149,6 +149,13 @@ export function usePersistedWorkload() {
     writeWorkload(DEFAULT_WORKLOAD_LINES.map((line) => ({ ...line })));
   }, []);
 
+  const replaceLines = useCallback((next: WorkloadLine[]) => {
+    const parsed = workloadListSchema.safeParse(next);
+    if (parsed.success) {
+      writeWorkload(parsed.data);
+    }
+  }, []);
+
   return {
     lines,
     hydrated,
@@ -157,5 +164,6 @@ export function usePersistedWorkload() {
     removeLine,
     updateLine,
     resetToExample,
+    replaceLines,
   };
 }
