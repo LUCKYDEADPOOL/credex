@@ -4,6 +4,7 @@ import { Bell, CalendarCheck, CheckCircle2, ShieldCheck } from "lucide-react";
 import { useMemo } from "react";
 import { evaluatePortfolio } from "@/lib/cost-engine";
 import type { WorkloadLine } from "@/lib/workload-schema";
+import { LeadCaptureForm } from "./LeadCaptureForm";
 import { LeverSavingsChart } from "./LeverSavingsChart";
 import { LineResultCard } from "./LineResultCard";
 
@@ -201,6 +202,9 @@ export function ResultsSection({ lines }: ResultsSectionProps) {
           />
         ))}
       </div>
+
+      {/* Post-Results Lead Capture (No Login Gate) */}
+      <LeadCaptureForm lines={lines} savingsBand={portfolio.savingsBand} />
     </section>
   );
 }
