@@ -44,7 +44,7 @@ export default function HomePage() {
 
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto max-w-5xl px-4 py-5 text-xs text-slate-600 sm:px-6">
-          TokenTrim by Meterline · Component 1: Multi-line Workload Input
+          TokenTrim by Meterline · Deterministic LLM Cost Optimizer
         </div>
       </footer>
     </div>

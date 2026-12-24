@@ -3,6 +3,7 @@
 import { Plus, RotateCcw } from "lucide-react";
 import { usePersistedWorkload } from "@/lib/use-persisted-workload";
 import { PlainEnglishIntake } from "./PlainEnglishIntake";
+import { ResultsSection } from "./ResultsSection";
 import { WorkloadLineCard } from "./WorkloadLineCard";
 
 function formatNumber(n: number): string {
@@ -128,6 +129,8 @@ export function WorkloadBuilder() {
           />
         ))}
       </div>
+
+      <ResultsSection lines={lines} />
     </div>
   );
 }
